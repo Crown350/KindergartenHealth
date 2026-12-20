@@ -5,6 +5,7 @@ import tempfile
 from datetime import datetime, timedelta
 
 import paths
+import photos
 
 # Canonical "no group filter" sentinel. The data layer owns this value so that
 # filtering semantics are defined in exactly one place; the GUI must import it
@@ -261,14 +262,11 @@ class Database:
         self.conn.commit()
 
     def delete_child(self, child_id):
-        # Clean up external resources (photos)
+        # Clean up external resources (photos) only inside the managed directory.
         self.cursor.execute("SELECT photo_path FROM children WHERE id = ?", (child_id,))
         row = self.cursor.fetchone()
-        if row and row['photo_path'] and os.path.exists(row['photo_path']):
-            try:
-                os.remove(row['photo_path'])
-            except OSError:
-                pass # Log this in a real app
+        if row and row['photo_path']:
+            photos.delete_photo(row['photo_path'])
 
         # Cascade delete (manually since SQLite FK cascade might not be enabled)
         tables = ['parents', 'health_records', 'vaccinations', 'attendance']

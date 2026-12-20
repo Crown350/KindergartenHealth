@@ -118,6 +118,22 @@ class TestPdfSmoke(unittest.TestCase):
                     self._synthetic_vaccines(),
                 )
 
+    def test_xml_special_chars_and_none_group_do_not_crash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            from reports import generate_child_report
+
+            path = os.path.join(tmp, "special_chars.pdf")
+            child = {
+                "full_name": "Тест <Ребёнок> & Ко",
+                "birth_date": "2019-05-14",
+                "group_name": None,
+                "allergies": "Орехи <и> мёд & цитрус",
+            }
+            generate_child_report(path, child, [], [], [])
+            self.assertTrue(os.path.isfile(path))
+            with open(path, "rb") as f:
+                self.assertTrue(f.read(8).startswith(b"%PDF-"))
+
 
 if __name__ == "__main__":
     unittest.main()

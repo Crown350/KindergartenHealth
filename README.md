@@ -1,5 +1,10 @@
 # Kindergarten Health Monitor
 
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![GUI](https://img.shields.io/badge/GUI-Tkinter%20%2F%20ttk-4A90E2)
+![Database](https://img.shields.io/badge/DB-SQLite-003B57?logo=sqlite&logoColor=white)
+![License](https://img.shields.io/badge/License-GPL--3.0-blue)
+
 Десктопное приложение для учёта работы медицинского кабинета детского сада:
 воспитанники, группы, родители и контакты, медицинские записи, вакцинация,
 посещаемость, статистика, отчёты и резервные копии. Все данные хранятся
@@ -108,8 +113,10 @@ python -m unittest discover -s tests -v
 ```
 
 Тесты используют только временные файлы и никогда не открывают рабочую базу
-данных приложения. Актуальное проверенное состояние: **133 теста проходят,
-0 пропущено**.
+данных приложения. Тесты, зависящие от `pandas`, `openpyxl` или `reportlab`,
+автоматически пропускаются, если соответствующий пакет не установлен в
+окружении (всего в наборе **135 тестов**; при установленных зависимостях из
+`requirements.txt` выполняются все тесты).
 
 ## Сборка Windows
 
@@ -178,4 +185,6 @@ python -m PyInstaller KindergartenHealth.spec --noconfirm
 
 ## Лицензия
 
-Лицензия в репозитории пока не указана.
+Проект распространяется под лицензией **GNU General Public License v3.0 (GPL-3.0)** —
+см. файл [LICENSE](LICENSE). Выбор лицензии обусловлен использованием
+зависимости `tkcalendar` (GPL-3.0).

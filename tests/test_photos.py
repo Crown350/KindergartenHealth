@@ -4,7 +4,10 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 
+import database
+import paths
 import photos
 
 
@@ -254,6 +257,32 @@ class TestCommitPhotoUpdate(unittest.TestCase):
             photos.commit_photo_update(outside, self.fresh, self.fresh, commit, self.base)
         )
         self.assertTrue(os.path.exists(outside))
+
+
+class TestDeleteChildPhoto(unittest.TestCase):
+    def test_delete_child_removes_managed_photo_and_preserves_unmanaged(self):
+        with tempfile.TemporaryDirectory() as base:
+            db_path = os.path.join(base, "test.db")
+            managed = photos.ensure_managed_dir(base)
+            managed_file = os.path.join(managed, "1_test.png")
+            outside_file = os.path.join(base, "outside.png")
+            for p in (managed_file, outside_file):
+                with open(p, "wb") as f:
+                    f.write(b"img")
+
+            rel_managed = os.path.join(photos.MANAGED_DIR, "1_test.png")
+            db = database.Database(db_path)
+            try:
+                c1 = db.add_child("Ребёнок 1", "2020-01-01", None, rel_managed, "")
+                c2 = db.add_child("Ребёнок 2", "2020-01-02", None, outside_file, "")
+                with patch.object(paths, "PROJECT_ROOT", base):
+                    db.delete_child(c1)
+                    db.delete_child(c2)
+            finally:
+                db.close()
+
+            self.assertFalse(os.path.exists(managed_file))
+            self.assertTrue(os.path.exists(outside_file))
 
 
 if __name__ == "__main__":

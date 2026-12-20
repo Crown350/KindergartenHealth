@@ -6,6 +6,7 @@ from reportlab.lib import colors
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics
 import os
+from xml.sax.saxutils import escape
 
 def get_cyrillic_font():
     """Attempts to register a font that supports Cyrillic."""
@@ -48,10 +49,10 @@ def generate_child_report(file_path, child_data, parents_data, health_data, vacc
 
     # --- Child Info ---
     # child_data is a sqlite3.Row object, so we can access by key or index
-    c_name = child_data['full_name']
-    c_dob = child_data['birth_date']
-    c_group = child_data['group_name']
-    c_allergy = child_data['allergies']
+    c_name = escape(str(child_data['full_name'] or ''))
+    c_dob = escape(str(child_data['birth_date'] or ''))
+    c_group = escape(str(child_data['group_name'] or ''))
+    c_allergy = escape(str(child_data['allergies'] or ''))
 
     story.append(Paragraph(f"ФИО: {c_name}", styles['Body']))
     story.append(Paragraph(f"Дата рождения: {c_dob}", styles['Body']))

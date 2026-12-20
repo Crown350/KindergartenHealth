@@ -80,6 +80,8 @@ class KindergartenApp:
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
 
     def on_close(self):
+        charts.close_figure(self._stats_fig)
+        self._stats_fig = None
         if self.db:
             self.db.close()
         self.root.destroy()
@@ -246,7 +248,7 @@ class KindergartenApp:
         new_group_entry.pack(side=tk.LEFT, padx=(0, 10))
         
         def add_group():
-            name = new_group_entry.get()
+            name = new_group_entry.get().strip()
             if name and self.db.add_group(name):
                 messagebox.showinfo("Успех", "Группа добавлена")
                 self._refresh_group_choices()
@@ -274,7 +276,8 @@ class KindergartenApp:
             ttk.Button(row, text="🗑", width=3, style="SmallDanger.TButton", command=lambda gid=g['id']: self._delete_group(gid)).pack(side=tk.LEFT)
 
     def _update_group(self, gid, name):
-        if self.db.update_group(gid, name):
+        name = name.strip()
+        if name and self.db.update_group(gid, name):
             messagebox.showinfo("Успех", "Обновлено")
             self._refresh_group_choices()
             self.load_data()
@@ -317,7 +320,7 @@ class KindergartenApp:
             if not group_cb.get(): return
             
             gid = group_dict[group_cb.get()]
-            date = date_ent.get_date()
+            date = date_ent.get_date().isoformat()
             
             # Header
             h = ttk.Frame(list_box, style="Card.TFrame")
@@ -508,6 +511,9 @@ class KindergartenApp:
     def show_child_details(self, child_id):
         self.clear_right_panel()
         child, parents, health, vaccinations = self.db.get_child_full_info(child_id)
+        if child is None:
+            self.show_welcome_view()
+            return
         
         # Header Info
         header = ttk.Frame(self.right_panel, style="Card.TFrame")
@@ -626,6 +632,7 @@ class KindergartenApp:
         d_ent = DateEntry(r1, width=12, background=COLORS['primary'], foreground='white', borderwidth=2, date_pattern='yyyy-mm-dd')
         d_ent.pack(side=tk.LEFT)
         t_cb = ttk.Combobox(r1, values=["Болезнь", "Антропометрия", "Осмотр"], width=15, state="readonly")
+        t_cb.set("Осмотр")
         t_cb.pack(side=tk.LEFT, padx=5)
         
         r2 = ttk.Frame(form, style="Card.TFrame"); r2.pack(fill=tk.X, pady=5)
@@ -675,6 +682,7 @@ class KindergartenApp:
         v_date = DateEntry(form, width=12, background=COLORS['primary'], foreground='white', borderwidth=2, date_pattern='yyyy-mm-dd')
         v_date.pack(side=tk.LEFT, padx=5)
         v_stat = ttk.Combobox(form, values=["Сделана", "Отказ", "Медотвод"], width=15, state="readonly")
+        v_stat.set("Сделана")
         v_stat.pack(side=tk.LEFT, padx=5)
         
         def add():
@@ -713,7 +721,10 @@ class KindergartenApp:
                 if hv > 0 and wv > 0:
                     bmi = wv / ((hv/100)**2)
                     res_var.set(f"ИМТ: {bmi:.2f}")
-            except: pass
+                else:
+                    res_var.set("--")
+            except (tk.TclError, ValueError):
+                res_var.set("Ошибка")
 
         ttk.Button(left, text="Рассчитать", style="Primary.TButton", command=calc).pack(fill=tk.X, pady=10)
         ttk.Label(frame, textvariable=res_var, font=("Segoe UI", 24, "bold"), background="white").pack(side=tk.RIGHT, padx=50)
