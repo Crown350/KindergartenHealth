@@ -45,6 +45,7 @@ def build_stats_figure(stats, colors):
         )
         ax2.set_title("Частые диагнозы")
 
+    fig.tight_layout(pad=2.0)
     return fig
 
 
